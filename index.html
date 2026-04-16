@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050510">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>★ KaraokeSTAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,200;0,300;0,400;0,600;0,800;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050510;
+      --surface: #0c0c1e;
+      --surface2: #11112a;
+      --neon-pink: #ff2d78;
+      --neon-cyan: #00f5ff;
+      --neon-yellow: #f5e642;
+      --neon-purple: #bf5fff;
+      --neon-green: #39ff14;
+      --text: #e8e8ff;
+      --text-dim: #5a5a88;
+      --border: rgba(0, 245, 255, 0.18);
+      --glow-pink: 0 0 8px #ff2d78, 0 0 24px rgba(255, 45, 120, 0.45);
+      --glow-cyan: 0 0 8px #00f5ff, 0 0 24px rgba(0, 245, 255, 0.45);
+      --glow-yellow: 0 0 8px #f5e642, 0 0 24px rgba(245, 230, 66, 0.45);
+      --glow-purple: 0 0 8px #bf5fff, 0 0 24px rgba(191, 95, 255, 0.45);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh
+    }
+
+    /* Scanlines */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.07) 2px, rgba(0, 0, 0, 0.07) 4px);
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      height: 54px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-cyan) 50%, transparent);
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: .12em;
+      color: var(--neon-cyan);
+      text-shadow: var(--glow-cyan);
+    }
+
+    .logo span {
+      color: var(--neon-pink);
+      text-shadow: var(--glow-pink)
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .vu-wrap {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 22px;
+      padding: 2px 0
+    }
+
+    .vu-bar {
+      width: 3px;
+      background: var(--neon-pink);
+      border-radius: 2px;
+      transition: height .05s;
+      box-shadow: 0 0 4px rgba(255, 45, 120, .7)
+    }
+
+    /* ── LAYOUT ── */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden
+    }
+
+    .sidebar {
+      width: 290px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px 6px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      font-size: .58rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      transition: all .2s;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab:hover {
+      color: var(--text)
+    }
+
+    .tab.active {
+      color: var(--neon-cyan);
+      border-bottom-color: var(--neon-cyan);
+      background: rgba(0, 245, 255, .05)
+    }
+
+    .tab-pane {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      flex-direction: column
+    }
+
+    .tab-pane.active {
+      display: flex
+    }
+
+    /* ── SECTIONS ── */
+    .sect {
+      padding: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, .04)
+    }
+
+    .sect-title {
+      font-family: 'Orbitron', monospace;
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sect-title.cy {
+      color: var(--neon-cyan);
+      text-shadow: var(--glow-cyan)
+    }
+
+    .sect-title.ye {
+      color: var(--neon-yellow);
+      text-shadow: var(--glow-yellow)
+    }
+
+    .sect-title.pu {
+      color: var(--neon-purple);
+      text-shadow: var(--glow-purple)
+    }
+
+    .sect-title.pk {
+      color: var(--neon-pink);
+      text-shadow: var(--glow-pink)
+    }
+
+    .sect-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 11px;
+      border-radius: 2px;
+      background: currentColor;
+      box-shadow: 0 0 6px currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ── INPUTS ── */
+    .ni {
+      width: 100%;
+      background: rgba(0, 0, 0, .5);
+      border: 1px solid rgba(0, 245, 255, .25);
+      border-radius: 6px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      font-size: .83rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      margin-bottom: 8px;
+    }
+
+    .ni:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 245, 255, .25)
+    }
+
+    .ni::placeholder {
+      color: var(--text-dim)
+    }
+
+    textarea.ni {
+      resize: vertical;
+      min-height: 110px;
+      font-size: .76rem;
+      font-family: 'Courier New', monospace;
+      line-height: 1.55
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 700;
+      font-size: .78rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      transition: all .15s;
+    }
+
+    .btn-cy {
+      background: linear-gradient(135deg, var(--neon-cyan), #0088bb);
+      color: #000;
+      box-shadow: 0 0 10px rgba(0, 245, 255, .4)
+    }
+
+    .btn-cy:hover {
+      box-shadow: var(--glow-cyan);
+      transform: translateY(-1px)
+    }
+
+    .btn-pk {
+      background: linear-gradient(135deg, var(--neon-pink), #aa0044);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(255, 45, 120, .4)
+    }
+
+    .btn-pk:hover {
+      box-shadow: var(--glow-pink)
+    }
+
+    .btn-pu {
+      background: linear-gradient(135deg, var(--neon-purple), #7700cc);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(191, 95, 255, .4)
+    }
+
+    .btn-pu:hover {
+      box-shadow: var(--glow-purple)
+    }
+
+    .btn-gh {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .14);
+      color: var(--text)
+    }
+
+    .btn-gh:hover {
+      background: rgba(255, 255, 255, .12);
+      border-color: rgba(255, 255, 255, .3)
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: .73rem
+    }
+
+    .btn-w {
+      width: 100%
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 6px
+    }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+      border: 2px dashed rgba(191, 95, 255, .4);
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: rgba(191, 95, 255, .03);
+      margin-bottom: 8px;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dov {
+      border-color: var(--neon-purple);
+      background: rgba(191, 95, 255, .09);
+      box-shadow: 0 0 18px rgba(191, 95, 255, .2)
+    }
+
+    .upload-zone .uico {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+      display: block
+    }
+
+    .upload-zone p {
+      font-size: .75rem;
+      color: var(--text-dim);
+      line-height: 1.5
+    }
+
+    .upload-zone strong {
+      color: var(--neon-purple)
+    }
+
+    .file-badge {
+      font-size: .7rem;
+      color: var(--neon-purple);
+      margin-top: 4px;
+      display: none;
+      word-break: break-all
+    }
+
+    /* ── VIDEO AREA ── */
+    .video-container {
+      flex: 1;
+      position: relative;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--text-dim);
+      text-align: center;
+      padding: 40px;
+    }
+
+    .placeholder .pico {
+      font-size: 3.5rem;
+      filter: drop-shadow(0 0 20px rgba(0, 245, 255, .3))
+    }
+
+    .placeholder h2 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      letter-spacing: .1em;
+      color: var(--text-dim)
+    }
+
+    .placeholder p {
+      font-size: .82rem;
+      line-height: 1.6
+    }
+
+    #yt-player {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      display: none
+    }
+
+    #yt-player iframe {
+      width: 100%;
+      height: 100%;
+      border: none
+    }
+
+    #local-vid {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      display: none;
+      object-fit: contain
+    }
+
+    /* ── LYRICS OVERLAY ── */
+    .lyrics-ov {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 36px 28px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, .88) 55%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      min-height: 110px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .ly-cur {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--neon-yellow);
+      text-shadow: 0 0 10px rgba(245, 230, 66, .9), 0 0 30px rgba(245, 230, 66, .4), 0 2px 6px rgba(0, 0, 0, .9);
+      line-height: 1.25;
+      letter-spacing: .02em;
+      margin-bottom: 5px;
+      transition: color .3s;
+    }
+
+    .ly-nxt {
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: rgba(232, 232, 255, .45);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+      letter-spacing: .01em;
+    }
+
+    @keyframes lyIn {
+      from {
+        transform: translateY(8px);
+        opacity: .5
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1
+      }
+    }
+
+    .ly-anim {
+      animation: lyIn .3s ease
+    }
+
+    /* ── CONTROLS BAR ── */
+    .ctrl-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .prog-row {
+      display: flex;
+      align-items: center;
+      gap: 9px
+    }
+
+    .tdisp {
+      font-family: 'Orbitron', monospace;
+      font-size: .68rem;
+      color: var(--neon-cyan);
+      min-width: 42px
+    }
+
+    .tdisp.r {
+      text-align: right;
+      color: var(--text-dim)
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .ico-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.15rem;
+      padding: 4px 5px;
+      transition: all .15s;
+      border-radius: 4px;
+      line-height: 1;
+    }
+
+    .ico-btn:hover {
+      color: var(--neon-cyan);
+      text-shadow: var(--glow-cyan)
+    }
+
+    .ico-btn.active {
+      color: var(--neon-pink);
+      text-shadow: var(--glow-pink)
+    }
+
+    #play-btn {
+      font-size: 1.5rem
+    }
+
+    .spacer {
+      flex: 1
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    /* ── RANGE INPUTS ── */
+    input[type=range] {
+      -webkit-appearance: none;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+      cursor: pointer;
+    }
+
+    #prog-range {
+      flex: 1;
+      background: linear-gradient(90deg, var(--neon-cyan) var(--prog, 0%), rgba(255, 255, 255, .14) var(--prog, 0%))
+    }
+
+    #vol-range {
+      width: 75px
+    }
+
+    input[type=range].fx::-webkit-slider-thumb {
+      background: var(--neon-purple);
+      box-shadow: var(--glow-purple)
+    }
+
+    /* ── MIC BAR ── */
+    .mic-bar {
+      background: var(--surface2);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .mic-status {
+      font-size: .7rem;
+      color: var(--text-dim);
+      flex: 1;
+      min-width: 100px
+    }
+
+    .mic-live {
+      color: var(--neon-pink);
+      font-family: 'Orbitron', monospace;
+      font-size: .68rem
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    .blink-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--neon-pink);
+      box-shadow: var(--glow-pink);
+      animation: blink 1s ease infinite;
+      margin-right: 4px
+    }
+
+    .quick-fx {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .68rem;
+      color: var(--text-dim)
+    }
+
+    .quick-fx input {
+      width: 80px
+    }
+
+    /* ── EFFECT GRID ── */
+    .fx-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .fx-item label {
+      font-size: .67rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    .fx-item label span {
+      color: var(--neon-cyan);
+      font-family: 'Orbitron', monospace
+    }
+
+    .fx-item input {
+      width: 100%
+    }
+
+    /* ── LYRIC LIST ── */
+    .lyric-list {
+      max-height: 140px;
+      overflow-y: auto;
+      margin-top: 6px
+    }
+
+    .ll {
+      font-size: .7rem;
+      padding: 2px 7px;
+      border-radius: 3px;
+      color: var(--text-dim);
+      transition: all .2s;
+      cursor: default;
+      line-height: 1.6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .ll.cur {
+      background: rgba(245, 230, 66, .14);
+      color: var(--neon-yellow)
+    }
+
+    /* ── TOGGLE ── */
+    .tog {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px
+    }
+
+    .tog input {
+      opacity: 0;
+      width: 0;
+      height: 0
+    }
+
+    .tog-sl {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, .14);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: .2s
+    }
+
+    .tog-sl::before {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      background: var(--text-dim);
+      border-radius: 50%;
+      transition: .2s
+    }
+
+    .tog input:checked+.tog-sl {
+      background: var(--neon-pink);
+      box-shadow: var(--glow-pink)
+    }
+
+    .tog input:checked+.tog-sl::before {
+      transform: translateX(16px);
+      background: #fff
+    }
+
+    .tog-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px
+    }
+
+    .tog-row span {
+      font-size: .8rem
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: .78rem;
+      color: var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+      opacity: 0;
+      transition: all .3s;
+      pointer-events: none;
+      z-index: 2000;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0)
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 3px;
+      height: 3px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 245, 255, .3);
+      border-radius: 2px
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px) {
+      .sidebar {
+        width: 100%;
+        height: 220px;
+        border-right: none;
+        border-bottom: 1px solid var(--border)
+      }
+
+      .app-body {
+        flex-direction: column
+      }
+
+      .ly-cur {
+        font-size: 1.25rem
+      }
+
+      .mic-bar {
+        padding: 8px 12px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <div class="logo">KARAOKE<span>★</span></div>
+    <div class="header-right">
+      <div class="vu-wrap" id="vu-wrap">
+        <div class="vu-bar" id="vb0"></div>
+        <div class="vu-bar" id="vb1"></div>
+        <div class="vu-bar" id="vb2"></div>
+        <div class="vu-bar" id="vb3"></div>
+        <div class="vu-bar" id="vb4"></div>
+        <div class="vu-bar" id="vb5"></div>
+        <div class="vu-bar" id="vb6"></div>
+        <div class="vu-bar" id="vb7"></div>
+      </div>
+      <button class="btn btn-pk btn-sm" id="mic-btn" onclick="toggleMic()">🎤 MIC OFF</button>
+    </div>
+  </header>
+
+  <!-- ═══ BODY ═══ -->
+  <div class="app-body">
+
+    <!-- ─── SIDEBAR ─── -->
+    <div class="sidebar">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('video')">📹 Video</button>
+        <button class="tab" onclick="switchTab('lyrics')">🎵 Lyrics</button>
+        <button class="tab" onclick="switchTab('fx')">🎛 FX</button>
+      </div>
+
+      <!-- VIDEO TAB -->
+      <div class="tab-pane active" id="tab-video">
+        <div class="sect">
+          <div class="sect-title cy">YouTube</div>
+          <input type="text" class="ni" id="yt-input" placeholder="Paste YouTube URL or video ID…"
+            onkeydown="if(event.key==='Enter')loadYouTube()">
+          <div class="row-btns">
+            <button class="btn btn-cy btn-sm" style="flex:1" onclick="loadYouTube()">▶ Load Video</button>
+            <button class="btn btn-gh btn-sm" onclick="ytSearch()" title="Search YouTube">🔍 Search</button>
+          </div>
+          <div style="font-size:.68rem;color:var(--text-dim);margin-top:6px">Tip: search opens YouTube — copy any video
+            URL and paste above</div>
+        </div>
+        <div class="sect">
+          <div class="sect-title pu">Upload Video</div>
+          <div class="upload-zone" id="upzone" onclick="document.getElementById('vid-file').click()"
+            ondragover="dov(event)" ondrop="doDrop(event)"
+            ondragleave="document.getElementById('upzone').classList.remove('dov')">
+            <span class="uico">🎬</span>
+            <p><strong>Click or drag &amp; drop</strong><br>MP4 · WebM · MOV · AVI…</p>
+          </div>
+          <div class="file-badge" id="file-badge"></div>
+          <input type="file" id="vid-file" accept="video/*" style="display:none" onchange="loadLocal(event)">
+        </div>
+      </div>
+
+      <!-- LYRICS TAB -->
+      <div class="tab-pane" id="tab-lyrics">
+        <div class="sect">
+          <div class="sect-title ye">LRC Lyrics</div>
+          <p style="font-size:.72rem;color:var(--text-dim);margin-bottom:8px;line-height:1.5">
+            Paste <strong style="color:var(--neon-cyan)">LRC format</strong> lyrics with timestamps:<br>
+            <code style="color:var(--neon-yellow);font-size:.7rem">[mm:ss.ms] Lyric line</code>
+          </p>
+          <textarea class="ni" id="lrc-input"
+            placeholder="[00:00.00] Song Title&#10;[00:10.50] First lyric line&#10;[00:14.20] Second line&#10;[00:18.00] Keep singing..."></textarea>
+          <div class="row-btns" style="flex-wrap:wrap;gap:6px">
+            <button class="btn btn-cy btn-sm" style="flex:1" onclick="applyLyrics()">✓ Apply Lyrics</button>
+            <button class="btn btn-gh btn-sm" onclick="document.getElementById('lrc-file').click()">📂 Load
+              .LRC</button>
+            <button class="btn btn-gh btn-sm" onclick="clearLyrics()">✕ Clear</button>
+          </div>
+          <input type="file" id="lrc-file" accept=".lrc,.txt" style="display:none" onchange="loadLRCFile(event)">
+          <div id="lrc-status" style="font-size:.7rem;margin-top:7px;color:var(--neon-yellow)"></div>
+        </div>
+        <div class="sect" style="flex:1;min-height:0">
+          <div class="sect-title ye">Loaded Lines</div>
+          <div class="lyric-list" id="lyric-list">
+            <div class="ll">No lyrics loaded</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FX TAB -->
+      <div class="tab-pane" id="tab-fx">
+        <div class="sect">
+          <div class="sect-title pk">Echo / Delay</div>
+          <div class="fx-grid">
+            <div class="fx-item">
+              <label>Delay Time <span id="v-delay">0.30s</span></label>
+              <input type="range" class="fx" id="f-delay" min=".05" max="1.0" step=".01" value=".3" oninput="updFX()">
+            </div>
+            <div class="fx-item">
+              <label>Feedback <span id="v-fb">40%</span></label>
+              <input type="range" class="fx" id="f-fb" min="0" max=".85" step=".01" value=".4" oninput="updFX()">
+            </div>
+            <div class="fx-item">
+              <label>Echo Mix <span id="v-mix">50%</span></label>
+              <input type="range" class="fx" id="f-mix" min="0" max="1" step=".01" value=".5" oninput="updFX()">
+            </div>
+            <div class="fx-item">
+              <label>Mic Volume <span id="v-vol">80%</span></label>
+              <input type="range" class="fx" id="f-vol" min="0" max="2" step=".01" value=".8" oninput="updFX()">
+            </div>
+          </div>
+        </div>
+        <div class="sect">
+          <div class="sect-title pu">Reverb</div>
+          <div class="fx-grid">
+            <div class="fx-item">
+              <label>Room Mix <span id="v-rev">30%</span></label>
+              <input type="range" class="fx" id="f-rev" min="0" max="1" step=".01" value=".3" oninput="updFX()">
+            </div>
+            <div class="fx-item">
+              <label>Decay <span id="v-dec">2.0s</span></label>
+              <input type="range" class="fx" id="f-dec" min=".1" max="5" step=".1" value="2.0" oninput="rebuildRev()">
+            </div>
+          </div>
+        </div>
+        <div class="sect">
+          <div class="sect-title cy">Display</div>
+          <div class="tog-row"><span>Show Lyrics</span>
+            <label class="tog"><input type="checkbox" id="tog-lyr" checked onchange="toggleLyrDisp()"><span
+                class="tog-sl"></span></label>
+          </div>
+          <div class="tog-row"><span>Lyric Font Size</span>
+            <span style="font-size:.7rem;color:var(--neon-cyan);font-family:'Orbitron',monospace"
+              id="v-fs">1.8rem</span>
+          </div>
+          <input type="range" class="fx" id="f-fs" min=".9" max="3.5" step=".1" value="1.8" oninput="updFS()"
+            style="width:100%">
+        </div>
+      </div>
+    </div><!-- /sidebar -->
+
+    <!-- ─── MAIN ─── -->
+    <div class="main">
+
+      <!-- Video Container -->
+      <div class="video-container" id="vcont">
+        <div class="placeholder" id="placeholder">
+          <div class="pico">🎤</div>
+          <h2>Start Singing</h2>
+          <p>Paste a YouTube URL in the Video tab<br>or upload a local video file</p>
+        </div>
+        <div id="yt-player"></div>
+        <video id="local-vid" controls></video>
+        <div class="lyrics-ov" id="lyr-ov">
+          <div class="ly-cur" id="ly-cur"></div>
+          <div class="ly-nxt" id="ly-nxt"></div>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="ctrl-bar">
+        <div class="prog-row">
+          <span class="tdisp" id="cur-t">0:00</span>
+          <input type="range" id="prog-range" min="0" max="100" value="0" step=".1" oninput="seekTo(this.value)"
+            style="--prog:0%">
+          <span class="tdisp r" id="tot-t">0:00</span>
+        </div>
+        <div class="ctrl-row">
+          <button class="ico-btn" onclick="skip(-10)" title="−10s">⏮</button>
+          <button class="ico-btn" id="play-btn" onclick="togglePlay()">▶</button>
+          <button class="ico-btn" onclick="skip(10)" title="+10s">⏭</button>
+          <div class="spacer"></div>
+          <div class="vol-row">
+            <span style="font-size:.9rem">🔊</span>
+            <input type="range" id="vol-range" min="0" max="100" value="80" step="1" oninput="setVol(this.value)">
+            <span style="font-family:'Orbitron',monospace;font-size:.68rem;color:var(--neon-cyan);min-width:32px"
+              id="vol-val">80%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mic Bar -->
+      <div class="mic-bar">
+        <span style="font-family:'Orbitron',monospace;font-size:.65rem;color:var(--text-dim);flex-shrink:0">🎤
+          MIC</span>
+        <div class="mic-status" id="mic-status">Disabled — tap MIC OFF to enable</div>
+        <div class="quick-fx">
+          <span>Delay</span>
+          <input type="range" class="fx" id="q-delay" min=".05" max="1.0" step=".01" value=".3"
+            oninput="syncQ('delay',this.value)">
+          <span>Echo</span>
+          <input type="range" class="fx" id="q-mix" min="0" max="1" step=".01" value=".5"
+            oninput="syncQ('mix',this.value)">
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ════════════════════════════════════════════
+       KARAOKE★  —  Complete App Logic
+       ════════════════════════════════════════════ */
+
+    // ── STATE ──
+    let ytPlayer = null, ytReady = false;
+    let lyrics = [], lyricIdx = -1;
+    let syncTimer = null;
+    let isPlaying = false, curMode = null; // 'yt'|'local'
+    let showLyr = true;
+
+    // ── AUDIO STATE ──
+    let actx = null, micStream = null;
+    let srcNode = null, micGain = null, dryGain = null;
+    let delNode = null, fbGain = null, wetGain = null;
+    let revNode = null, revGain = null, analyser = null;
+    let micOn = false, vuRaf = null;
+
+    // ═══ HELPERS ═══
+    function toast(msg, ms = 2600) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), ms);
+    }
+    function fmt(s) {
+      if (!s || isNaN(s)) return '0:00';
+      return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    }
+    function switchTab(n) {
+      ['video', 'lyrics', 'fx'].forEach((t, i) => {
+        document.querySelectorAll('.tab')[i].classList.toggle('active', t === n);
+        document.getElementById('tab-' + t).classList.toggle('active', t === n);
+      });
+    }
+
+    // ═══ YOUTUBE ═══
+    const ys = document.createElement('script');
+    ys.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(ys);
+    window.onYouTubeIframeAPIReady = () => ytReady = true;
+
+    function ytId(u) {
+      const ps = [/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/, /^([a-zA-Z0-9_-]{11})$/];
+      for (const p of ps) { const m = u.match(p); if (m) return m[1]; }
+      return null;
+    }
+
+    function loadYouTube() {
+      const v = document.getElementById('yt-input').value.trim();
+      if (!v) { toast('⚠ Enter a YouTube URL or video ID'); return; }
+      const id = ytId(v);
+      if (!id) { toast('⚠ Invalid YouTube URL — paste full URL or 11-char ID'); return; }
+      if (!ytReady) { toast('⏳ YouTube API loading — try again in a second'); return; }
+
+      curMode = 'yt';
+      document.getElementById('placeholder').style.display = 'none';
+      document.getElementById('local-vid').style.display = 'none';
+      const yp = document.getElementById('yt-player');
+      yp.style.display = 'block'; yp.innerHTML = '';
+      stopSync();
+      if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) { } ytPlayer = null; }
+
+      ytPlayer = new YT.Player('yt-player', {
+        videoId: id,
+        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, enablejsapi: 1 },
+        events: {
+          onReady: (e) => {
+            e.target.setVolume(parseInt(document.getElementById('vol-range').value));
+            toast('▶ Video loaded — sing along!');
+            startSync();
+          },
+          onStateChange: (e) => {
+            isPlaying = e.data === YT.PlayerState.PLAYING;
+            document.getElementById('play-btn').textContent = isPlaying ? '⏸' : '▶';
+            if (isPlaying) startSync(); else stopSync();
+            const dur = ytPlayer.getDuration() || 0;
+            document.getElementById('prog-range').max = dur;
+            document.getElementById('tot-t').textContent = fmt(dur);
+          },
+          onError: () => {
+            toast('⚠ Video blocked/unavailable — try another');
+            yp.style.display = 'none';
+            document.getElementById('placeholder').style.display = 'flex';
+          }
+        }
+      });
+    }
+
+    function ytSearch() {
+      const q = document.getElementById('yt-input').value.trim();
+      window.open(q ? `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` : 'https://youtube.com', '_blank');
+      toast('🔍 YouTube opened — copy URL and paste back here');
+    }
+
+    // ═══ LOCAL VIDEO ═══
+    function loadLocal(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      _loadVideoFile(file);
+    }
+    function _loadVideoFile(file) {
+      curMode = 'local';
+      const url = URL.createObjectURL(file);
+      const v = document.getElementById('local-vid');
+      v.src = url; v.style.display = 'block';
+      document.getElementById('yt-player').style.display = 'none';
+      document.getElementById('placeholder').style.display = 'none';
+      if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) { } ytPlayer = null; }
+      stopSync();
+      const badge = document.getElementById('file-badge');
+      badge.style.display = 'block'; badge.textContent = '📁 ' + file.name;
+      v.onloadedmetadata = () => {
+        document.getElementById('prog-range').max = v.duration;
+        document.getElementById('tot-t').textContent = fmt(v.duration);
+      };
+      v.ontimeupdate = () => {
+        const pct = (v.currentTime / (v.duration || 1)) * 100;
+        const r = document.getElementById('prog-range');
+        r.value = v.currentTime; r.style.setProperty('--prog', pct + '%');
+        document.getElementById('cur-t').textContent = fmt(v.currentTime);
+        document.getElementById('tot-t').textContent = fmt(v.duration);
+        syncLyrics(v.currentTime);
+      };
+      v.onplay = () => { isPlaying = true; document.getElementById('play-btn').textContent = '⏸'; startSync(); };
+      v.onpause = () => { isPlaying = false; document.getElementById('play-btn').textContent = '▶'; stopSync(); };
+      v.play().catch(() => { });
+      toast('📁 Loaded: ' + file.name);
+    }
+    function dov(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.getElementById('upzone').classList.add('dov'); }
+    function doDrop(e) {
+      e.preventDefault(); document.getElementById('upzone').classList.remove('dov');
+      const f = e.dataTransfer.files[0];
+      if (f && f.type.startsWith('video/')) _loadVideoFile(f);
+      else toast('⚠ Drop a video file');
+    }
+
+    // ═══ PLAYBACK CONTROLS ═══
+    function togglePlay() {
+      if (curMode === 'yt' && ytPlayer) {
+        ytPlayer.getPlayerState() === YT.PlayerState.PLAYING ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+      } else if (curMode === 'local') {
+        const v = document.getElementById('local-vid');
+        v.paused ? v.play() : v.pause();
+      }
+    }
+    function seekTo(val) {
+      if (curMode === 'yt' && ytPlayer) ytPlayer.seekTo(parseFloat(val), true);
+      else if (curMode === 'local') document.getElementById('local-vid').currentTime = parseFloat(val);
+    }
+    function skip(s) {
+      if (curMode === 'yt' && ytPlayer) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + s), true);
+      else if (curMode === 'local') { const v = document.getElementById('local-vid'); v.currentTime = Math.max(0, v.currentTime + s); }
+    }
+    function setVol(val) {
+      document.getElementById('vol-val').textContent = val + '%';
+      if (curMode === 'yt' && ytPlayer) ytPlayer.setVolume(parseInt(val));
+      else if (curMode === 'local') document.getElementById('local-vid').volume = val / 100;
+    }
+
+    // ═══ SYNC INTERVAL ═══
+    function startSync() {
+      stopSync();
+      if (lyrics.length > 0 && showLyr) document.getElementById('lyr-ov').style.display = 'flex';
+      syncTimer = setInterval(() => {
+        if (curMode !== 'yt') return;
+        if (!ytPlayer || !ytPlayer.getCurrentTime) return;
+        const ct = ytPlayer.getCurrentTime();
+        const dur = ytPlayer.getDuration() || 1;
+        const pct = (ct / dur) * 100;
+        const r = document.getElementById('prog-range');
+        r.value = ct; r.max = dur; r.style.setProperty('--prog', pct + '%');
+        document.getElementById('cur-t').textContent = fmt(ct);
+        document.getElementById('tot-t').textContent = fmt(dur);
+        syncLyrics(ct);
+      }, 100);
+    }
+    function stopSync() { if (syncTimer) { clearInterval(syncTimer); syncTimer = null; } }
+
+    // ═══ LRC PARSER ═══
+    function parseLRC(txt) {
+      const res = [];
+      for (const line of txt.split('\n')) {
+        const body = line.replace(/\[\d{1,2}:\d{2}[.:]\d{1,3}\]/g, '').trim();
+        if (!body) continue;
+        const re = /\[(\d{1,2}):(\d{2})[.:](\d{1,3})\]/g; let m;
+        while ((m = re.exec(line)) !== null) {
+          const t = +m[1] * 60 + +m[2] + +m[3].padEnd(3, '0') / 1000;
+          res.push({ time: t, text: body });
+        }
+      }
+      return res.sort((a, b) => a.time - b.time);
+    }
+
+    function applyLyrics() {
+      const txt = document.getElementById('lrc-input').value.trim();
+      if (!txt) { toast('⚠ Paste LRC lyrics first'); return; }
+      lyrics = parseLRC(txt);
+      const st = document.getElementById('lrc-status');
+      if (lyrics.length === 0) { st.textContent = '⚠ No timestamps found — use [mm:ss.ms] format'; toast('⚠ No LRC timestamps detected'); }
+      else { st.textContent = `✓ ${lyrics.length} lines synced`; toast(`✓ ${lyrics.length} lyric lines ready!`); }
+      buildLyricList();
+      if (showLyr && (curMode || lyrics.length > 0)) document.getElementById('lyr-ov').style.display = 'flex';
+    }
+
+    function clearLyrics() {
+      lyrics = []; lyricIdx = -1;
+      document.getElementById('lrc-input').value = '';
+      document.getElementById('lrc-status').textContent = '';
+      document.getElementById('ly-cur').textContent = '';
+      document.getElementById('ly-nxt').textContent = '';
+      document.getElementById('lyr-ov').style.display = 'none';
+      buildLyricList(); toast('✕ Lyrics cleared');
+    }
+
+    function buildLyricList() {
+      const el = document.getElementById('lyric-list');
+      if (!lyrics.length) { el.innerHTML = '<div class="ll">No lyrics loaded</div>'; return; }
+      el.innerHTML = lyrics.map((l, i) => `<div class="ll" id="ll${i}">[${fmt(l.time)}] ${l.text}</div>`).join('');
+    }
+
+    function syncLyrics(ct) {
+      if (!lyrics.length) return;
+      let ni = -1;
+      for (let i = lyrics.length - 1; i >= 0; i--) { if (lyrics[i].time <= ct) { ni = i; break; } }
+      if (ni === lyricIdx) return;
+      lyricIdx = ni;
+      const cur = ni >= 0 ? lyrics[ni] : null;
+      const nxt = ni >= 0 && ni + 1 < lyrics.length ? lyrics[ni + 1] : null;
+      const curEl = document.getElementById('ly-cur');
+      if (cur) {
+        curEl.textContent = cur.text;
+        curEl.classList.remove('ly-anim');
+        void curEl.offsetWidth;
+        curEl.classList.add('ly-anim');
+      } else curEl.textContent = '';
+      document.getElementById('ly-nxt').textContent = nxt ? nxt.text : '';
+      document.querySelectorAll('.ll').forEach(e => e.classList.remove('cur'));
+      if (ni >= 0) { const e = document.getElementById('ll' + ni); if (e) { e.classList.add('cur'); e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+    }
+
+    function toggleLyrDisp() {
+      showLyr = document.getElementById('tog-lyr').checked;
+      document.getElementById('lyr-ov').style.display = (showLyr && lyrics.length > 0) ? 'flex' : 'none';
+    }
+
+    function loadLRCFile(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => { document.getElementById('lrc-input').value = e.target.result; switchTab('lyrics'); applyLyrics(); };
+      r.readAsText(f);
+    }
+
+    // ═══ AUDIO / ECHO / REVERB ═══
+    async function toggleMic() { micOn ? disableMic() : await enableMic(); }
+
+    async function enableMic() {
+      try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') await actx.resume();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        buildGraph();
+        micOn = true;
+        document.getElementById('mic-btn').textContent = '🎤 MIC ON';
+        document.getElementById('mic-btn').className = 'btn btn-pk btn-sm';
+        document.getElementById('mic-btn').style.animation = '';
+        document.getElementById('mic-status').innerHTML = '<span class="blink-dot"></span><span class="mic-live">● LIVE</span> — Singing now';
+        document.getElementById('vu-wrap').style.display = 'flex';
+        startVU(); toast('🎤 Mic active — sing loud!');
+      } catch (e) { toast('⚠ Mic blocked: ' + e.message); }
+    }
+
+    function disableMic() {
+      micStream && micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+      if (vuRaf) { cancelAnimationFrame(vuRaf); vuRaf = null; }
+      micOn = false;
+      document.getElementById('mic-btn').textContent = '🎤 MIC OFF';
+      document.getElementById('mic-status').textContent = 'Disabled — tap MIC OFF to enable';
+      document.getElementById('vu-wrap').style.display = 'none';
+      toast('🎤 Mic off');
+    }
+
+    function buildGraph() {
+      if (srcNode) try { srcNode.disconnect(); } catch (e) { }
+      const delay = +document.getElementById('f-delay').value;
+      const fb = +document.getElementById('f-fb').value;
+      const mix = +document.getElementById('f-mix').value;
+      const vol = +document.getElementById('f-vol').value;
+      const rev = +document.getElementById('f-rev').value;
+
+      srcNode = actx.createMediaStreamSource(micStream);
+      micGain = actx.createGain(); micGain.gain.value = vol;
+      dryGain = actx.createGain(); dryGain.gain.value = 1 - mix * .4;
+      delNode = actx.createDelay(2); delNode.delayTime.value = delay;
+      fbGain = actx.createGain(); fbGain.gain.value = fb;
+      wetGain = actx.createGain(); wetGain.gain.value = mix;
+      revNode = actx.createConvolver(); revNode.buffer = mkRevBuf();
+      revGain = actx.createGain(); revGain.gain.value = rev;
+      analyser = actx.createAnalyser(); analyser.fftSize = 64;
+
+      // signal flow
+      srcNode.connect(micGain);
+      micGain.connect(analyser);
+      micGain.connect(dryGain); dryGain.connect(actx.destination);
+      micGain.connect(delNode); delNode.connect(fbGain); fbGain.connect(delNode);
+      delNode.connect(wetGain); wetGain.connect(actx.destination);
+      micGain.connect(revNode); revNode.connect(revGain); revGain.connect(actx.destination);
+    }
+
+    function mkRevBuf() {
+      const dec = +document.getElementById('f-dec').value;
+      const sr = actx.sampleRate, len = sr * dec;
+      const buf = actx.createBuffer(2, len, sr);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++)d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+      }
+      return buf;
+    }
+
+    function updFX() {
+      const d = +document.getElementById('f-delay').value;
+      const fb = +document.getElementById('f-fb').value;
+      const mix = +document.getElementById('f-mix').value;
+      const vol = +document.getElementById('f-vol').value;
+      const rev = +document.getElementById('f-rev').value;
+      document.getElementById('v-delay').textContent = d.toFixed(2) + 's';
+      document.getElementById('v-fb').textContent = Math.round(fb * 100) + '%';
+      document.getElementById('v-mix').textContent = Math.round(mix * 100) + '%';
+      document.getElementById('v-vol').textContent = Math.round(vol / 2 * 100) + '%';
+      document.getElementById('v-rev').textContent = Math.round(rev * 100) + '%';
+      // live update
+      if (micOn && delNode) {
+        delNode.delayTime.value = d;
+        fbGain.gain.value = fb;
+        wetGain.gain.value = mix;
+        micGain.gain.value = vol;
+        dryGain.gain.value = 1 - mix * .4;
+        revGain.gain.value = rev;
+      }
+      // sync quick sliders
+      document.getElementById('q-delay').value = d;
+      document.getElementById('q-mix').value = mix;
+    }
+
+    function rebuildRev() {
+      const dec = +document.getElementById('f-dec').value;
+      document.getElementById('v-dec').textContent = dec.toFixed(1) + 's';
+      if (micOn && micStream) buildGraph();
+    }
+
+    function syncQ(k, v) {
+      if (k === 'delay') document.getElementById('f-delay').value = v;
+      else document.getElementById('f-mix').value = v;
+      updFX();
+    }
+
+    function updFS() {
+      const v = document.getElementById('f-fs').value;
+      document.getElementById('v-fs').textContent = v + 'rem';
+      document.getElementById('ly-cur').style.fontSize = v + 'rem';
+    }
+
+    // VU meter
+    function startVU() {
+      const bars = Array.from({ length: 8 }, (_, i) => document.getElementById('vb' + i));
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const step = Math.max(1, Math.floor(data.length / 8));
+      (function draw() {
+        if (!micOn) return;
+        analyser.getByteFrequencyData(data);
+        bars.forEach((b, i) => { if (b) b.style.height = Math.max(2, (data[i * step] / 255) * 22) + 'px'; });
+        vuRaf = requestAnimationFrame(draw);
+      })();
+    }
+
+    // ═══ PWA MANIFEST ═══
+    const mfst = {
+      name: 'KaraokeSTAR', short_name: 'KaraokeSTAR',
+      start_url: './', display: 'standalone',
+      theme_color: '#050510', background_color: '#050510',
+      icons: [{ src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23050510'/><text y='.9em' font-size='80'>🎤</text></svg>", sizes: 'any', type: 'image/svg+xml' }]
+    };
+    const ml = document.createElement('link'); ml.rel = 'manifest';
+    ml.href = URL.createObjectURL(new Blob([JSON.stringify(mfst)], { type: 'application/json' }));
+    document.head.appendChild(ml);
+
+    // ═══ INIT ═══
+    updFX();
+    document.getElementById('v-dec').textContent = '2.0s';
+
+    // PWA install prompt
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferredPrompt = e;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-pu btn-sm'; btn.textContent = '⬇ Install App';
+      btn.onclick = () => { deferredPrompt.prompt(); deferredPrompt = null; btn.remove(); };
+      document.querySelector('.header-right').prepend(btn);
+    });
+  </script>
+</body>
+
+</html>
